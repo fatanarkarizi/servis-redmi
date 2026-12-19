@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servis Redmi: Masalah dan Cara Memperbaikinya</title>
+<meta name="description" content="Cari tipe HP Redmi dan lihat masalah yang sering terjadi beserta cara memperbaikinya.">
+<style>
+:root{--bg:#fff7ee;--surface:#ffffff;--ink:#1f1a17;--muted:#6b6058;--line:#e6d9cc;--accent:#ff6900;--accent-ink:#ffffff;--ok:#2f7d4f;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#171310;--surface:#221c18;--ink:#f5ede4;--muted:#a99c90;--line:#3a312a;--accent:#ff8a3d;--accent-ink:#1a1008;--ok:#6fcf97;--warn:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+header{padding:44px 0 26px}
+h1{font:800 clamp(1.9rem,6vw,2.8rem)/1.1 "Trebuchet MS","Segoe UI",sans-serif;margin:0 0 10px;letter-spacing:-.02em}
+header p{margin:0;color:var(--muted);max-width:52ch}
+.search{position:relative;margin-top:22px}
+.search input{width:100%;font:inherit;font-size:1.1rem;padding:16px 18px;border:2px solid var(--ink);border-radius:6px;background:var(--surface);color:var(--ink)}
+.search input:focus{outline:3px solid var(--accent);outline-offset:2px}
+.sug{list-style:none;margin:4px 0 0;padding:0;position:absolute;left:0;right:0;z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:6px;max-height:280px;overflow:auto}
+.sug li{padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.sug li:last-child{border:0}
+.sug li:hover,.sug li.on{background:var(--accent);color:var(--accent-ink)}
+.sug small{opacity:.7;margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{font:inherit;font-size:.9rem;padding:7px 13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:20px;cursor:pointer}
+.chips button:hover{border-color:var(--accent)}
+main{padding-bottom:60px}
+.hint{color:var(--muted);padding:30px 0}
+.model{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:26px 0 4px}
+.model h2{margin:0;font-size:1.7rem}
+.model span{color:var(--muted)}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filter input{flex:1;min-width:180px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+details{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;margin:10px 0}
+summary{padding:14px 16px;cursor:pointer;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";display:inline-block;width:1.2em;color:var(--accent)}
+details[open] summary:before{content:"–"}
+.body{padding:0 16px 16px}
+.body h4{margin:12px 0 4px;font-size:.95rem}
+.body ol,.body ul{margin:0;padding-left:20px}
+.body li{margin:3px 0}
+.tag{font-weight:400;font-size:.78rem;color:var(--muted);margin-left:8px}
+.note{background:var(--surface);border:1px dashed var(--line);border-radius:6px;padding:12px 16px;margin:14px 0;color:var(--muted);font-size:.92rem}
+.warn{color:var(--warn)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>HP Redmi bermasalah? Cari tipenya di sini.</h1>
+<p>Ketik tipe HP Redmi kamu, lalu lihat masalah yang sering muncul dan langkah memperbaikinya.</p>
+<div class="search">
+<input id="q" type="search" placeholder="Contoh: Redmi 12C, Redmi Note 13, Redmi A3" autocomplete="off" aria-label="Cari tipe HP Redmi">
+<ul class="sug" id="sug" hidden></ul>
+</div>
+<div class="chips" id="chips"></div>
+</header>
+<main id="out"><p class="hint">Belum ada tipe dipilih. Coba ketik "12C" atau tap salah satu tombol di atas.</p></main>
+<footer>Panduan ini bersifat umum. Nama menu bisa sedikit berbeda antara MIUI dan HyperOS. Kerusakan fisik seperti layar pecah, tombol rusak, atau IC mati sebaiknya dibawa ke servis resmi Xiaomi.</footer>
+</div>
+
+<script>
+/* ========== 1. DAFTAR TIPE (tambah sendiri di sini) ========== */
+const MODELS = {
+  "Redmi": ["Redmi 1","Redmi 1S","Redmi 2","Redmi 2 Prime","Redmi 3","Redmi 3S","Redmi 3S Prime","Redmi 3X","Redmi 4","Redmi 4A","Redmi 4X","Redmi 5","Redmi 5A","Redmi 5 Plus","Redmi 6","Redmi 6A","Redmi 6 Pro","Redmi 7","Redmi 7A","Redmi 8","Redmi 8A","Redmi 8A Dual","Redmi 9","Redmi 9A","Redmi 9C","Redmi 9T","Redmi 9 Power","Redmi 9 Prime","Redmi 10","Redmi 10A","Redmi 10C","Redmi 10 Power","Redmi 10 Prime","Redmi 12","Redmi 12C","Redmi 12 5G","Redmi 13","Redmi 13C","Redmi 13C 5G","Redmi 13 5G","Redmi 14C","Redmi 15","Redmi 15C","Redmi 15 5G"],
+  "Redmi A": ["Redmi A1","Redmi A1+","Redmi A2","Redmi A2+","Redmi A3","Redmi A3x","Redmi A5"],
+  "Redmi Go": ["Redmi Go"],
+  "Redmi Y": ["Redmi Y1","Redmi Y1 Lite","Redmi Y2","Redmi Y3"],
+  "Redmi S2": ["Redmi S2"],
+  "Redmi Note": ["Redmi Note 1","Redmi Note 2","Redmi Note 3","Redmi Note 4","Redmi Note 4X","Redmi Note 5","Redmi Note 5A","Redmi Note 5 Pro","Redmi Note 6 Pro","Redmi Note 7","Redmi Note 7 Pro","Redmi Note 7S","Redmi Note 8","Redmi Note 8 Pro","Redmi Note 8T","Redmi Note 9","Redmi Note 9 Pro","Redmi Note 9 Pro Max","Redmi Note 9S","Redmi Note 9T","Redmi Note 10","Redmi Note 10S","Redmi Note 10 Pro","Redmi Note 10 Pro Max","Redmi Note 10 5G","Redmi Note 10T","Redmi Note 11","Redmi Note 11S","Redmi Note 11 Pro","Redmi Note 11 Pro+","Redmi Note 11 Pro 5G","Redmi Note 11E","Redmi Note 12","Redmi Note 12 4G","Redmi Note 12 5G","Redmi Note 12 Pro","Redmi Note 12 Pro+","Redmi Note 12 Pro 4G","Redmi Note 12S","Redmi Note 13","Redmi Note 13 4G","Redmi Note 13 5G","Redmi Note 13 Pro","Redmi Note 13 Pro+","Redmi Note 13 Pro 4G","Redmi Note 14","Redmi Note 14 4G","Redmi Note 14 5G","Redmi Note 14 Pro","Redmi Note 14 Pro+","Redmi Note 14S","Redmi Note 15","Redmi Note 15 Pro","Redmi Note 15 Pro+"],
+  "Redmi K": ["Redmi K20","Redmi K20 Pro","Redmi K30","Redmi K30 Pro","Redmi K40","Redmi K40 Pro","Redmi K40S","Redmi K50","Redmi K50 Pro","Redmi K50 Gaming","Redmi K60","Redmi K60 Pro","Redmi K60E","Redmi K70","Redmi K70 Pro","Redmi K70E","Redmi K80","Redmi K80 Pro"]
+};
+const POPULAR = ["Redmi 12C","Redmi Note 13","Redmi Note 12","Redmi 10C","Redmi A3","Redmi Note 11","Redmi 9A","Redmi Note 8"];
+
+/* ========== 2. DAFTAR MASALAH (bisa ditambah) ========== */
+// tipe: semua | entry (seri A, C, Y, Go, angka dasar) | note | k
+const PROBLEMS = [
+ {t:"Baterai cepat habis",ic:"semua",why:["Aplikasi berjalan di latar belakang","Baterai sudah menurun (umur pakai 2 tahun lebih)","Kecerahan layar tinggi atau sinyal lemah"],fix:["Buka Pengaturan > Baterai, lihat aplikasi yang paling boros lalu batasi (Penghemat baterai > Tanpa batasan diubah jadi Dibatasi).","Aktifkan kecerahan otomatis dan matikan GPS, Bluetooth, dan NFC saat tidak dipakai.","Update MIUI/HyperOS dan aplikasi ke versi terbaru.","Cek kesehatan baterai: ketik *#*#6485#*#* atau lihat di Pengaturan > Baterai.","Jika baterai sudah drop, ganti baterai original di servis resmi."]},
+ {t:"HP panas berlebihan",ic:"semua",why:["Main game berat atau mengecas sambil dipakai","Casing tebal menahan panas","Aplikasi crash terus di latar belakang"],fix:["Hentikan pemakaian berat dan lepas casing sampai suhu turun.","Jangan mengecas sambil main game atau video call.","Tutup aplikasi lewat menu recent, lalu restart HP.","Turunkan grafis game dan batasi FPS.","Hapus cache: Pengaturan > Aplikasi > pilih aplikasi > Hapus data > Hapus cache.","Jika panas muncul saat HP idle, coba mode aman (lihat bagian Bootloop) untuk memeriksa aplikasi pihak ketiga."]},
+ {t:"Lemot, lag, dan sering hang",ic:"semua",why:["Penyimpanan hampir penuh","RAM terpakai banyak aplikasi autostart","Sistem belum diperbarui"],fix:["Sisakan penyimpanan kosong minimal 15 persen. Buka Pengaturan > Penyimpanan > Bersihkan.","Matikan autostart aplikasi: Keamanan > Izin > Autostart.","Kurangi animasi: Pengaturan > Setelan tambahan > Opsi pengembang > Skala animasi 0.5x.","Uninstall aplikasi yang tidak dipakai, terutama bloatware.","Update sistem. Jika masih lag, backup lalu reset pabrik."]},
+ {t:"Tidak bisa mengisi daya atau cas lambat",ic:"semua",why:["Port USB kotor","Kabel atau adaptor tidak sesuai","Port atau baterai bermasalah"],fix:["Bersihkan port dengan tusuk gigi kayu atau sikat halus saat HP mati.","Coba kabel dan adaptor lain, utamakan original atau berstandar sama.","Colokkan langsung ke stopkontak, bukan ke powerbank atau USB laptop.","Restart HP lalu coba cas lagi.","Jika muncul pesan lembap atau cas putus-putus, keringkan dahulu 24 jam. Bila tetap, ganti port charger di servis."]},
+ {t:"Bootloop atau stuck di logo Mi",ic:"semua",why:["Update sistem gagal","Aplikasi atau modifikasi bermasalah","Penyimpanan penuh"],fix:["Tahan tombol Power sekitar 10-15 detik sampai HP restart paksa.","Masuk Recovery: matikan HP, tahan Volume Atas + Power. Pilih Wipe Cache (atau Wipe Data jika perlu).","Mode aman: tahan Power, lalu tekan lama Matikan pada layar. Hapus aplikasi yang baru dipasang.","Flash ulang ROM resmi lewat Mi Flash Tool (butuh PC).","Jika bootloader terkunci dan gagal, bawa ke servis resmi."],warn:"Wipe Data menghapus semua data. Backup terlebih dahulu jika masih bisa."},
+ {t:"Layar sentuh tidak responsif atau bergerak sendiri",ic:"semua",why:["Protector atau layar kotor","Bug software","Kerusakan digitizer atau layar"],fix:["Lepas screen protector dan bersihkan layar.","Restart HP dan cek update sistem.","Uji sentuhan: Opsi pengembang > Lokasi penunjuk, lihat apakah titik sentuh normal.","Matikan mode sarung tangan atau sensitivitas sentuhan tinggi jika ada.","Jika ghost touch muncul terus, ganti layar atau LCD di servis."]},
+ {t:"Layar bergaris, bintik hitam, atau berkedip",ic:"semua",why:["Layar terbentur atau tertekan","Kabel fleksibel longgar","Efek PWM atau dimming (pada layar AMOLED)"],fix:["Restart dan coba kecerahan berbeda. Matikan DC dimming jika tersedia.","Cek lewat screenshot: jika garis tidak terlihat di hasil screenshot, kerusakan di panel layar.","Jika garis tetap, ganti layar (LCD atau AMOLED). Tidak bisa diperbaiki lewat software."]},
+ {t:"Wi-Fi atau sinyal seluler bermasalah",ic:"semua",why:["Pengaturan jaringan korup","Kartu SIM bermasalah","Mode hemat daya membatasi jaringan"],fix:["Aktifkan lalu matikan Mode Pesawat.","Lupakan jaringan Wi-Fi lalu hubungkan ulang.","Pengaturan > Sambungan & berbagi > Reset Wi-Fi, jaringan seluler, dan Bluetooth.","Coba SIM di HP lain atau SIM lain di HP ini.","Periksa IMEI dengan *#06#. Jika kosong atau 0, itu masalah hardware atau software modem, bawa ke servis."]},
+ {t:"Bluetooth tidak terdeteksi atau sering putus",ic:"semua",why:["Cache Bluetooth","Perangkat lain terlalu jauh atau interferensi"],fix:["Matikan Bluetooth, restart HP, lalu hidupkan lagi.","Hapus perangkat dari daftar pairing lalu pasangkan ulang.","Hapus cache aplikasi Bluetooth (Pengaturan > Aplikasi > Tampilkan semua).","Reset jaringan dan Bluetooth seperti langkah di masalah Wi-Fi."]},
+ {t:"Kamera blur, error, atau tidak bisa dibuka",ic:"semua",why:["Lensa kotor atau tertutup casing","Cache aplikasi kamera","Sensor rusak atau terbentur"],fix:["Bersihkan lensa dengan kain mikrofiber.","Hapus cache dan data aplikasi Kamera.","Mulai ulang HP, tutup aplikasi lain yang memakai kamera.","Update aplikasi Kamera dan sistem.","Jika muncul pesan 'Gagal menyambung ke kamera', kemungkinan modul kamera rusak. Ganti di servis."]},
+ {t:"Speaker atau mikrofon bermasalah",ic:"semua",why:["Lubang speaker tersumbat debu","Pengaturan volume atau mode tidak diam","Kerusakan hardware"],fix:["Bersihkan lubang dengan sikat halus kering.","Cek volume media, mode Jangan Ganggu, dan output audio (Bluetooth bisa masih tersambung).","Restart HP dan coba rekam suara untuk menguji mikrofon.","Cabut headset, lalu uji lagi. Jika tidak ada suara sama sekali, servis speaker atau mikrofon."]},
+ {t:"Notifikasi telat atau tidak muncul",ic:"semua",why:["Penghemat baterai MIUI/HyperOS membatasi aplikasi","Autostart mati"],fix:["Pengaturan > Aplikasi > Kelola aplikasi > pilih aplikasi > Penghemat baterai > Tanpa batasan.","Aktifkan Autostart: Keamanan > Izin > Autostart.","Kunci aplikasi di menu recent (tarik ke bawah kartu aplikasi lalu tap ikon gembok).","Pastikan notifikasi aplikasi aktif dan Jangan Ganggu mati."]},
+ {t:"Penyimpanan cepat penuh",ic:"entry",why:["Memori internal kecil (32/64 GB)","Cache dan file WhatsApp menumpuk"],fix:["Pakai Security > Pembersih untuk hapus file sampah.","Pindahkan foto dan video ke Google Foto atau kartu microSD (jika ada slot).","Buka WhatsApp > Setelan > Penyimpanan dan data > Kelola penyimpanan, hapus file besar.","Uninstall aplikasi jarang dipakai dan aktifkan versi 'Lite' jika ada."]},
+ {t:"Aplikasi sering force close atau keluar sendiri",ic:"entry",why:["RAM kecil (2-4 GB)","Aplikasi belum diperbarui"],fix:["Update aplikasi dan sistem.","Hapus cache aplikasi yang bermasalah.","Batasi aplikasi di latar belakang lewat Opsi pengembang > Batas proses latar belakang.","Gunakan aplikasi versi ringan (Facebook Lite, dsb.)."]},
+ {t:"Throttling saat main game (FPS turun)",ic:"note",why:["Prosesor memperlambat diri saat panas","Mode performa tidak aktif"],fix:["Aktifkan Game Turbo atau mode Performa jika tersedia.","Pakai pendingin eksternal atau lepas casing.","Turunkan grafis dan pilih FPS stabil, bukan maksimal."]},
+ {t:"Fingerprint atau Face Unlock tidak berfungsi",ic:"semua",why:["Jari basah atau sensor kotor","Data biometrik tidak tersimpan baik"],fix:["Bersihkan sensor dan tangan, hapus screen protector yang tebal.","Hapus sidik jari lama, daftarkan ulang dari berbagai sudut.","Pastikan tombol Face Unlock tidak terhalang dan cahaya cukup.","Update sistem. Jika sensor tetap gagal, ada kerusakan hardware."]},
+ {t:"HP mati sendiri atau restart sendiri",ic:"semua",why:["Baterai drop","Terlalu panas","Bug software"],fix:["Cek suhu dan persentase baterai: lonjakan dari 20 persen ke 0 menandakan baterai lemah.","Update sistem dan hapus aplikasi yang baru dipasang.","Reset pabrik setelah backup.","Jika berulang, ganti baterai atau periksa board di servis."]},
+ {t:"Lupa pola atau kata sandi",ic:"semua",why:["Lupa kunci layar"],fix:["Coba salah 5 kali sampai muncul opsi 'Lupa pola' lalu login Mi Account.","Gunakan Find Device di i.mi.com atau Google Find My Device untuk menghapus perangkat.","Atau reset lewat Recovery (Volume Atas + Power) > Wipe Data."],warn:"Reset menghapus data. Jika HP terkait Mi Account atau akun Google, kamu perlu akun tersebut untuk masuk kembali."}
+];
+
+/* ========== 3. CATATAN KHUSUS SERI ========== */
+function info(name){
+  const n=name.toLowerCase();
+  if(/note/.test(n))return {g:"note",s:"Seri Note: bagus untuk multitasking, tetapi sering panas saat game dan cas cepat."};
+  if(/redmi k/.test(n))return {g:"k",s:"Seri K: kelas performa. Pendinginan dan pembaruan sistem sangat penting."};
+  if(/redmi (a\d|go|y\d|\d?a\b|\d?c\b)|redmi [1-9]a?$/.test(n)||/\b\d+[ac]\b/.test(n))return {g:"entry",s:"Seri entry-level: RAM dan penyimpanan terbatas, jadi sering lag atau penuh."};
+  return {g:"mid",s:"Seri Redmi reguler."};
+}
+
+/* ========== 4. LOGIKA ========== */
+const all=[];for(const k in MODELS)MODELS[k].forEach(m=>all.push({m,s:k}));
+const q=document.getElementById("q"),sug=document.getElementById("sug"),out=document.getElementById("out"),chips=document.getElementById("chips");
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9+]/g,"");
+let idx=-1,list=[];
+POPULAR.forEach(p=>{const b=document.createElement("button");b.textContent=p;b.onclick=()=>show(p);chips.appendChild(b)});
+
+q.addEventListener("input",()=>{
+  const v=norm(q.value.replace(/^redmi/i,""));
+  if(!v){sug.hidden=true;return}
+  list=all.filter(x=>norm(x.m.replace(/^Redmi/i,"")).includes(v)).slice(0,10);
+  idx=-1;
+  sug.innerHTML=list.map((x,i)=>`<li data-i="${i}">${x.m}<small>${x.s}</small></li>`).join("")||`<li data-i="-1">Tidak ketemu. Tekan Enter untuk lihat masalah umum Redmi.</li>`;
+  sug.hidden=false;
+});
+sug.addEventListener("click",e=>{const li=e.target.closest("li");if(!li)return;const i=+li.dataset.i;show(i>=0?list[i].m:q.value)});
+q.addEventListener("keydown",e=>{
+  const items=[...sug.children];
+  if(e.key==="ArrowDown"){idx=Math.min(idx+1,items.length-1);e.preventDefault()}
+  else if(e.key==="ArrowUp"){idx=Math.max(idx-1,0);e.preventDefault()}
+  else if(e.key==="Enter"){e.preventDefault();show(idx>=0&&list[idx]?list[idx].m:(list[0]?list[0].m:q.value));return}
+  items.forEach((li,i)=>li.classList.toggle("on",i===idx));
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))sug.hidden=true});
+
+function show(name){
+  name=(name||"").trim()||"Redmi";
+  q.value=name;sug.hidden=true;
+  const found=all.find(x=>norm(x.m)===norm(name));
+  const i=info(name);
+  const probs=PROBLEMS.filter(p=>p.ic==="semua"||p.ic===i.g||(p.ic==="entry"&&i.g==="mid"&&false));
+  out.innerHTML=`
+  <div class="model"><h2>${esc(name)}</h2><span>${found?found.s:"Tipe tidak ada di daftar"}</span></div>
+  <p style="margin:0;color:var(--muted)">${i.s}</p>
+  ${found?"":`<div class="note">Tipe ini belum ada di daftar, jadi ditampilkan masalah umum yang berlaku di hampir semua HP Redmi.</div>`}
+  <div class="filter"><input id="f" type="search" placeholder="Filter masalah, misal: baterai, layar, kamera" aria-label="Filter masalah"></div>
+  <div id="pl">${probs.map(card).join("")}</div>
+  <div class="note"><b>Tips umum:</b> sebelum reset pabrik, backup data ke Google atau Mi Cloud. Jangan membeli baterai atau layar palsu, karena bisa merusak board.</div>`;
+  document.getElementById("f").addEventListener("input",ev=>{
+    const t=ev.target.value.toLowerCase();
+    document.querySelectorAll("#pl details").forEach(d=>d.style.display=d.textContent.toLowerCase().includes(t)?"":"none");
+  });
+  out.scrollIntoView({behavior:"smooth"});
+}
+function card(p){
+  const tag=p.ic==="entry"?"Sering di seri entry":p.ic==="note"?"Sering di seri Note/K":"";
+  return `<details><summary>${p.t}<span class="tag">${tag}</span></summary><div class="body">
+  <h4>Penyebab umum</h4><ul>${p.why.map(w=>`<li>${w}</li>`).join("")}</ul>
+  <h4>Cara memperbaiki</h4><ol>${p.fix.map(f=>`<li>${f}</li>`).join("")}</ol>
+  ${p.warn?`<p class="warn"><b>Perhatian:</b> ${p.warn}</p>`:""}</div></details>`;
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+</script>
+</body>
+</html>
